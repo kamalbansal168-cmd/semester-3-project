@@ -8,7 +8,7 @@ import { renderLandingView } from './components/landingView.js';
 import { renderAuthView } from './components/authView.js';
 import { renderDashboardView } from './components/dashboardView.js';
 import { renderTopicSelectionView } from './components/topicSelectionView.js';
-import { renderPracticeView } from './components/practiceView.js';
+import { renderPracticeView, getRegularPracticeQuestions, filterPracticeQuestions, renderPracticeQuestionsList } from './components/practiceView.js';
 import { renderQuestionView } from './components/questionView.js';
 import { renderPlaygroundView } from './components/playgroundView.js';
 import { renderNotesView } from './components/notesView.js';
@@ -84,6 +84,9 @@ class LearnPathApp {
     this.activeSubject = 'java';
     this.selectedPracticeTopic = 'all';
     this.selectedPracticeDifficulty = 'all';
+    this.selectedPracticeType = 'all';
+    this.selectedPracticeStatus = 'all';
+    this.practiceSearchQuery = '';
 
     // Active Battle Arena State
     this.battleEngineState = {
@@ -252,7 +255,11 @@ class LearnPathApp {
       }
 
       case 'practice':
-        mainEl.innerHTML = renderPracticeView(state, this.selectedPracticeTopic, this.selectedPracticeDifficulty);
+        mainEl.innerHTML = renderPracticeView(state, this.selectedPracticeTopic, this.selectedPracticeDifficulty, {
+          searchQuery: this.practiceSearchQuery,
+          selectedType: this.selectedPracticeType,
+          selectedStatus: this.selectedPracticeStatus
+        });
         break;
 
       case 'playground': {
@@ -864,6 +871,12 @@ class LearnPathApp {
   attachEventListeners() {
     // Input event for Playground Code textarea and Stdin inputs
     document.addEventListener('input', (e) => {
+      if (e.target.id === 'practice-search-input' && this.currentRoute === 'practice') {
+        this.practiceSearchQuery = e.target.value;
+        this.updatePracticeListInPlace();
+        return;
+      }
+
       if (e.target.id === 'vscode-code-editor' && this.currentRoute === 'vscode-studio') {
         const val = e.target.value;
         if (this.studioCurrentFile && this.studioCurrentFile !== 'Welcome') {
@@ -1594,6 +1607,30 @@ class LearnPathApp {
         } else {
           this.navigate('question', { qid });
         }
+        return;
+      }
+
+      // 8b. Practice Bank Quick Difficulty Pill, Search Clear & Reset Filters
+      const quickDiffBtn = e.target.closest('[data-quick-diff]');
+      if (quickDiffBtn && this.currentRoute === 'practice') {
+        const diff = quickDiffBtn.getAttribute('data-quick-diff');
+        this.selectedPracticeDifficulty = (this.selectedPracticeDifficulty === diff) ? 'all' : diff;
+        this.render();
+        return;
+      }
+      if (e.target.closest('#btn-clear-practice-search') && this.currentRoute === 'practice') {
+        this.practiceSearchQuery = '';
+        this.render();
+        document.getElementById('practice-search-input')?.focus();
+        return;
+      }
+      if (e.target.closest('#btn-reset-practice-filters') && this.currentRoute === 'practice') {
+        this.selectedPracticeTopic = 'all';
+        this.selectedPracticeDifficulty = 'all';
+        this.selectedPracticeType = 'all';
+        this.selectedPracticeStatus = 'all';
+        this.practiceSearchQuery = '';
+        this.render();
         return;
       }
 
@@ -2454,6 +2491,12 @@ class LearnPathApp {
       } else if (e.target.id === 'difficulty-filter') {
         this.selectedPracticeDifficulty = e.target.value;
         this.render();
+      } else if (e.target.id === 'type-filter') {
+        this.selectedPracticeType = e.target.value;
+        this.render();
+      } else if (e.target.id === 'status-filter') {
+        this.selectedPracticeStatus = e.target.value;
+        this.render();
       } else if (e.target.id === 'playground-problem-selector') {
         const nextQid = e.target.value;
         this.navigate('playground', { qid: nextQid });
@@ -3274,6 +3317,53 @@ class LearnPathApp {
     } else if (eventType === 'ROOM_LEFT') {
       this.battleEngineState.currentRoom = null;
       if (this.currentRoute === 'battle') this.render();
+    }
+  }
+
+  updatePracticeListInPlace() {
+    const regularQuestions = getRegularPracticeQuestions();
+    const filtered = filterPracticeQuestions(regularQuestions, {
+      topicId: this.selectedPracticeTopic,
+      difficulty: this.selectedPracticeDifficulty,
+      type: this.selectedPracticeType,
+      status: this.selectedPracticeStatus,
+      searchQuery: this.practiceSearchQuery
+    });
+
+    const listEl = document.getElementById('practice-questions-list');
+    if (listEl) {
+      listEl.innerHTML = renderPracticeQuestionsList(filtered);
+    }
+
+    const countEl = document.getElementById('practice-results-count');
+    if (countEl) {
+      countEl.textContent = `Showing ${filtered.length} of ${regularQuestions.length} questions`;
+    }
+
+    const clearBtn = document.getElementById('btn-clear-practice-search');
+    if (clearBtn) {
+      clearBtn.style.display = String(this.practiceSearchQuery || '').trim() ? 'inline-flex' : 'none';
+    }
+
+    const metaEl = countEl?.parentElement;
+    if (metaEl) {
+      const hasActiveFilters =
+        this.selectedPracticeTopic !== 'all' ||
+        this.selectedPracticeDifficulty !== 'all' ||
+        this.selectedPracticeType !== 'all' ||
+        this.selectedPracticeStatus !== 'all' ||
+        String(this.practiceSearchQuery || '').trim() !== '';
+      const existingReset = document.getElementById('btn-reset-practice-filters');
+      if (hasActiveFilters && !existingReset) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-secondary btn-sm';
+        btn.id = 'btn-reset-practice-filters';
+        btn.textContent = '↺ Reset Filters';
+        metaEl.appendChild(btn);
+      } else if (!hasActiveFilters && existingReset) {
+        existingReset.remove();
+      }
     }
   }
 
