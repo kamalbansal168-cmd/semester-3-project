@@ -577,22 +577,45 @@ export class StateStore {
   markRecoveryNotesCompleted() {
     if (!this.state.activeRecoveryGate) return;
     this.state.activeRecoveryGate.notesRead = true;
+    this.state.activeRecoveryGate.stage2FailedAttempt = false;
     this.state.activeRecoveryGate.currentStage = 2; // Advance to Stage 2: MCQs
     this.saveState();
   }
 
   // Stage 2: Record an answer in the 5-MCQ Diagnostic Drill
+  // Enforces Algorithm 2 criterion: score >= 4/5 (80%) advances to Stage 3; < 4/5 resets to Stage 1
   recordRecoveryMCQ(isCorrect) {
-    if (!this.state.activeRecoveryGate) return;
+    if (!this.state.activeRecoveryGate) return null;
     const gate = this.state.activeRecoveryGate;
     if (isCorrect) gate.mcqScore += 1;
     gate.mcqIndex += 1;
 
-    // When 5 MCQs are done, advance to Stage 3: Coding
-    if (gate.mcqIndex >= gate.mcqsTotal) {
-      gate.currentStage = 3;
+    const total = gate.mcqsTotal || 5;
+    const passThreshold = Math.ceil(total * 0.8); // 4 out of 5 (80%)
+
+    // When all 5 MCQs are completed, evaluate the >= 80% gate criterion
+    if (gate.mcqIndex >= total) {
+      const finalScore = gate.mcqScore;
+      gate.lastMcqScore = finalScore;
+      if (finalScore >= passThreshold) {
+        gate.stage2FailedAttempt = false;
+        gate.currentStage = 3;
+        this.saveState();
+        return { completed: true, stage2Passed: true, stage2Failed: false, score: finalScore, total };
+      } else {
+        // Failed >= 4/5 check: reset back to Stage 1 Micro-Notes per Algorithm 2
+        gate.stage2FailedAttempt = true;
+        gate.currentStage = 1;
+        gate.notesRead = false;
+        gate.mcqIndex = 0;
+        gate.mcqScore = 0;
+        gate.mcqsAnswered = [];
+        this.saveState();
+        return { completed: true, stage2Passed: false, stage2Failed: true, score: finalScore, total };
+      }
     }
     this.saveState();
+    return { completed: false, stage2Passed: false, stage2Failed: false, score: gate.mcqScore, total };
   }
 
   // Stage 3: Record passing a coding challenge in the playground

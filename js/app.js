@@ -1923,7 +1923,13 @@ class LearnPathApp {
 
       // Stage 2: Next MCQ Button
       if (e.target.closest('#btn-next-mcq')) {
-        store.recordRecoveryMCQ(this.lastRecoveryMCQCorrect !== false);
+        const result = store.recordRecoveryMCQ(this.lastRecoveryMCQCorrect === true);
+        this.lastRecoveryMCQCorrect = null;
+        if (result && result.stage2Passed) {
+          this.showToast('Stage 2 Passed! 🎉', `Score ${result.score}/${result.total} (≥80%). Unlocking Stage 3 Coding Challenges!`, 'success');
+        } else if (result && result.stage2Failed) {
+          this.showToast('Stage 2 Reset Required', `Score ${result.score}/${result.total} is below the 4/5 (80%) requirement. Returning to Stage 1 Notes.`, 'error');
+        }
         this.render();
         return;
       }

@@ -109,6 +109,11 @@ export function renderRecoveryGateView(state) {
       <!-- STAGE 1: Deep Notes & Invariant Study -->
       ${gate.currentStage === 1 ? `
         <div class="card recovery-stage-card">
+          ${gate.stage2FailedAttempt ? `
+            <div style="background: #FEF2F2; border: 1.5px solid #FCA5A5; border-radius: var(--radius-md); padding: 14px 18px; margin-bottom: 18px; color: #991B1B; font-size: 0.92rem; line-height: 1.5;">
+              <strong>⚠️ Stage 2 Diagnostic Failed (${gate.lastMcqScore ?? 0}/5):</strong> At least <strong>4/5 (80%)</strong> correct answers are required to advance to Stage 3 coding tasks. Please review these core invariants before re-attempting the quiz.
+            </div>
+          ` : ''}
           <div class="stage-card-header">
             <span class="stage-badge">📖 Stage 1 of 3</span>
             <h2>Review Masterclass Concept Guide</h2>
