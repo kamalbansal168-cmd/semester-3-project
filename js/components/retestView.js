@@ -3,6 +3,7 @@
    ============================================================ */
 
 import { QUESTIONS_DB } from '../data/questions.js';
+import { renderDifficultyBadge } from '../utils/difficultyBadge.js';
 
 const RETEST_QUESTION_IDS = ['retest_01', 'retest_02', 'retest_03', 'retest_04', 'retest_05'];
 
@@ -24,12 +25,22 @@ export function renderRetestView(currentIndex = 0, userSelections = {}, isComple
           <span>/</span>
           <span>Question ${currentIndex + 1} of ${retestQuestions.length}</span>
         </div>
-        <span class="badge badge-good">Validation Assessment</span>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          ${renderDifficultyBadge(currentQ.difficulty)}
+          <span class="badge badge-good">Validation Assessment</span>
+        </div>
       </div>
 
       <div class="question-card">
         <div class="question-prompt-header">
-          <h2 class="question-text">${currentQ.question}</h2>
+          <div class="question-title-block">
+            <h2 class="problem-statement-title">${escapeHtml(currentQ.title || currentQ.subtopic || `Re-Test Question ${currentIndex + 1}`)}</h2>
+            <div class="question-meta-tags">
+              ${renderDifficultyBadge(currentQ.difficulty)}
+              ${currentQ.topic ? `<span class="badge badge-neutral">${escapeHtml(currentQ.topic.toUpperCase().replace(/-/g, ' '))}</span>` : ''}
+            </div>
+          </div>
+          <p class="question-text">${escapeHtml(currentQ.question)}</p>
           ${currentQ.snippet ? `
             <pre class="question-code-snippet"><code>${escapeHtml(currentQ.snippet)}</code></pre>
           ` : ''}

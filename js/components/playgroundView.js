@@ -6,6 +6,7 @@
 
 import { QUESTIONS_DB } from '../data/questions.js';
 import { store } from '../state.js';
+import { renderDifficultyBadge } from '../utils/difficultyBadge.js';
 
 export function renderPlaygroundView(questionId, activeTab = 'description', activeCaseIdx = 0, currentCode = null, runResults = null, submissionResult = null, mode = 'problem') {
   const codingQuestions = QUESTIONS_DB.filter(q => q.type === 'CODING');
@@ -41,7 +42,7 @@ export function renderPlaygroundView(questionId, activeTab = 'description', acti
             `).join('')}
           </select>
 
-          <span class="badge ${getDifficultyBadgeClass(question.difficulty)}">${question.difficulty}</span>
+          ${renderDifficultyBadge(question.difficulty)}
           ${isSolved ? `<span class="solved-status-badge">✓ Solved</span>` : ''}
         </div>
 
@@ -196,8 +197,8 @@ function renderDescriptionTab(question, isSolved) {
       <div>
         <h2 class="problem-heading">${escapeHtml(question.title || question.question)}</h2>
         <div style="display: flex; gap: 8px; margin-top: 6px; align-items: center;">
-          <span class="badge ${getDifficultyBadgeClass(question.difficulty)}">${question.difficulty}</span>
-          <span class="badge badge-neutral">${question.topic.toUpperCase().replace('-', ' ')}</span>
+          ${renderDifficultyBadge(question.difficulty)}
+          <span class="badge badge-neutral">${question.topic.toUpperCase().replace(/-/g, ' ')}</span>
           ${isSolved ? `<span class="solved-status-badge">✓ Solved</span>` : ''}
         </div>
       </div>
@@ -333,12 +334,6 @@ function renderAcceptanceModal(question, result) {
       </div>
     </div>
   `;
-}
-
-function getDifficultyBadgeClass(diff) {
-  if (diff === 'Easy') return 'badge-strong';
-  if (diff === 'Medium') return 'badge-improving';
-  return 'badge-needs-practice';
 }
 
 function escapeHtml(str) {

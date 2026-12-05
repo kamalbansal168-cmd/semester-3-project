@@ -5,6 +5,7 @@
 import { QUESTIONS_DB } from '../data/questions.js';
 import { RecommendationEngine } from '../engine/recommendationEngine.js';
 import { store } from '../state.js';
+import { normalizeDifficulty, renderDifficultyBadge } from '../utils/difficultyBadge.js';
 
 export function renderPracticeView(state, selectedTopicId = 'all', selectedDifficulty = 'all') {
   const rec = RecommendationEngine.getPrimaryRecommendation(state);
@@ -14,7 +15,7 @@ export function renderPracticeView(state, selectedTopicId = 'all', selectedDiffi
   
   const filteredQuestions = regularQuestions.filter(q => {
     if (selectedTopicId !== 'all' && q.topic !== selectedTopicId) return false;
-    if (selectedDifficulty !== 'all' && q.difficulty.toLowerCase() !== selectedDifficulty.toLowerCase()) return false;
+    if (selectedDifficulty !== 'all' && normalizeDifficulty(q.difficulty).toLowerCase() !== selectedDifficulty.toLowerCase()) return false;
     return true;
   });
 
@@ -103,8 +104,6 @@ export function renderPracticeView(state, selectedTopicId = 'all', selectedDiffi
                     <div style="font-size: 0.8rem; color: var(--text-light); display: flex; align-items: center; gap: 8px;">
                       <span>${q.subtopic || q.topic}</span>
                       <span>•</span>
-                      <span class="badge ${getDifficultyBadgeClass(q.difficulty)}">${q.difficulty}</span>
-                      <span>•</span>
                       <span class="badge ${isCoding ? 'badge-good' : 'badge-neutral'}">
                         ${isCoding ? '💻 Code Playground' : 'MCQ'}
                       </span>
@@ -112,9 +111,12 @@ export function renderPracticeView(state, selectedTopicId = 'all', selectedDiffi
                   </div>
                 </div>
 
-                <button class="btn ${isSolved ? 'btn-secondary' : 'btn-primary'} btn-sm btn-solve-question" data-qid="${q.id}" data-type="${q.type}">
-                  ${isCoding ? (isSolved ? 'Open Code ✓' : 'Code Now 💻') : (isSolved ? 'Review ✓' : 'Solve →')}
-                </button>
+                <div style="display: flex; align-items: center; gap: 12px; flex-shrink: 0;">
+                  ${renderDifficultyBadge(q.difficulty)}
+                  <button class="btn ${isSolved ? 'btn-secondary' : 'btn-primary'} btn-sm btn-solve-question" data-qid="${q.id}" data-type="${q.type}">
+                    ${isCoding ? (isSolved ? 'Open Code ✓' : 'Code Now 💻') : (isSolved ? 'Review ✓' : 'Solve →')}
+                  </button>
+                </div>
               </div>
             `;
           }).join('')}
@@ -122,10 +124,4 @@ export function renderPracticeView(state, selectedTopicId = 'all', selectedDiffi
       </div>
     </div>
   `;
-}
-
-function getDifficultyBadgeClass(diff) {
-  if (diff === 'Easy') return 'badge-strong';
-  if (diff === 'Medium') return 'badge-improving';
-  return 'badge-needs-practice';
 }

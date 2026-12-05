@@ -6,6 +6,7 @@
 import { QUESTIONS_DB } from '../data/questions.js';
 import { TOPIC_NOTES_DB } from '../data/topicNotes.js';
 import { store } from '../state.js';
+import { renderDifficultyBadge } from '../utils/difficultyBadge.js';
 
 export function renderRecoveryGateView(state) {
   const gate = state.activeRecoveryGate;
@@ -174,7 +175,7 @@ export function renderRecoveryGateView(state) {
                   <div>
                     <div style="display: flex; align-items: center; gap: 8px;">
                       <span style="font-weight: 800; color: #1E293B;">Challenge ${idx + 1}: ${prob.title}</span>
-                      <span class="badge ${prob.difficulty === 'Easy' ? 'badge-good' : 'badge-improving'}">${prob.difficulty}</span>
+                      ${renderDifficultyBadge(prob.difficulty)}
                     </div>
                     <p style="font-size: 0.88rem; color: #64748B; margin-top: 4px;">${prob.subtopic || prob.concept}</p>
                   </div>
@@ -216,6 +217,10 @@ function renderCurrentMCQ(mcq, currentIndex) {
 
   return `
     <div class="recovery-mcq-widget" id="recovery-mcq-container" data-correct="${mcq.correct_answer}">
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+        ${renderDifficultyBadge(mcq.difficulty)}
+        ${mcq.subtopic ? `<span class="badge badge-neutral">${escapeHtml(mcq.subtopic)}</span>` : ''}
+      </div>
       <h3 class="mcq-question-text" style="font-size: 1.1rem; color: #0F172A; margin-bottom: 14px; line-height: 1.5;">
         ${escapeHtml(mcq.question)}
       </h3>

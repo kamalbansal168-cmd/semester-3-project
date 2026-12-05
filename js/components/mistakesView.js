@@ -2,6 +2,8 @@
    LEARNPATH AI — Review Your Mistakes Component
    ============================================================ */
 
+import { renderDifficultyBadge } from '../utils/difficultyBadge.js';
+
 export function renderMistakesView(state) {
   const mistakes = state.mistakesReviewList || [];
 
@@ -47,9 +49,10 @@ export function renderMistakesView(state) {
             </div>
 
             <div class="mistake-footer">
-              <span style="font-size: 0.8rem; color: var(--text-light); font-weight: 600;">
-                Difficulty: ${m.difficulty}
-              </span>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="font-size: 0.8rem; color: var(--text-light); font-weight: 600;">Difficulty:</span>
+                ${renderDifficultyBadge(m.difficulty)}
+              </div>
               <div style="display: flex; gap: 10px;">
                 <button class="btn btn-outline-primary btn-sm btn-practice-mistake-again" data-qid="${m.questionId}">
                   🔄 Practice Again

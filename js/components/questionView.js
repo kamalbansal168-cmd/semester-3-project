@@ -4,10 +4,13 @@
 
 import { QUESTIONS_DB } from '../data/questions.js';
 import { AIService } from '../engine/aiService.js';
+import { store } from '../state.js';
+import { renderDifficultyBadge } from '../utils/difficultyBadge.js';
 
 export function renderQuestionView(questionId, userSelection = null, feedbackState = null, testCaseResults = null) {
   const question = QUESTIONS_DB.find(q => q.id === questionId) || QUESTIONS_DB[0];
   const isCoding = question.type === 'CODING';
+  const isSolved = store.isQuestionSolved(question.id);
 
   return `
     <div class="question-container" data-qid="${question.id}">
@@ -21,7 +24,7 @@ export function renderQuestionView(questionId, userSelection = null, feedbackSta
           <span>${question.subtopic || 'Concept Check'}</span>
         </div>
         <div style="display: flex; align-items: center; gap: 12px;">
-          <span class="badge ${getDifficultyBadgeClass(question.difficulty)}">${question.difficulty}</span>
+          ${renderDifficultyBadge(question.difficulty)}
           <div class="question-timer-pill" id="question-timer">
             <span>⏱</span> <span id="timer-display">00:00</span>
           </div>
@@ -31,7 +34,15 @@ export function renderQuestionView(questionId, userSelection = null, feedbackSta
       <!-- Main Question Card -->
       <div class="question-card">
         <div class="question-prompt-header">
-          <h2 class="question-text">${question.question}</h2>
+          <div class="question-title-block">
+            <h2 class="problem-statement-title">${escapeHtml(question.title || question.subtopic || 'Practice Problem')}</h2>
+            <div class="question-meta-tags">
+              ${renderDifficultyBadge(question.difficulty)}
+              <span class="badge badge-neutral">${escapeHtml((question.topic || '').toUpperCase().replace(/-/g, ' '))}</span>
+              ${isSolved ? `<span class="solved-status-badge">✓ Solved</span>` : ''}
+            </div>
+          </div>
+          <p class="question-text">${escapeHtml(question.question)}</p>
           ${question.snippet ? `
             <pre class="question-code-snippet"><code>${escapeHtml(question.snippet)}</code></pre>
           ` : ''}
@@ -161,12 +172,6 @@ function renderFeedbackCard(question, feedback) {
       </div>
     </div>
   `;
-}
-
-function getDifficultyBadgeClass(diff) {
-  if (diff === 'Easy') return 'badge-strong';
-  if (diff === 'Medium') return 'badge-improving';
-  return 'badge-needs-practice';
 }
 
 function escapeHtml(str) {
