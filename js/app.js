@@ -1,5 +1,5 @@
 /* ============================================================
-   LEARNPATH AI â€” Main Application Orchestrator & Router (With Notes & 12 Topics)
+   LEARNPATH AI — Main Application Orchestrator & Router (With Notes & 12 Topics)
    ============================================================ */
 
 import { store } from './state.js';
@@ -913,7 +913,7 @@ class LearnPathApp {
         if (metaTag) metaTag.textContent = `${tokens} tokens`;
 
         const metaCounter = document.getElementById('stdin-meta-counter');
-        if (metaCounter) metaCounter.textContent = `${tokens} tokens â€¢ ${lines} lines â€¢ ${val.length} chars`;
+        if (metaCounter) metaCounter.textContent = `${tokens} tokens • ${lines} lines • ${val.length} chars`;
 
         const tabBadge = document.querySelector('.stdin-tab-badge');
         if (tabBadge) tabBadge.textContent = tokens;
@@ -1184,7 +1184,7 @@ class LearnPathApp {
         const tokens = val.trim() ? val.trim().split(/\s+/).length : 0;
         const lines = val ? val.split('\n').length : 0;
         const metaCounter = document.getElementById('stdin-meta-counter');
-        if (metaCounter) metaCounter.textContent = `${tokens} tokens â€¢ ${lines} lines â€¢ ${val.length} chars`;
+        if (metaCounter) metaCounter.textContent = `${tokens} tokens • ${lines} lines • ${val.length} chars`;
         const tabBadge = document.querySelector('.stdin-tab-badge');
         if (tabBadge) tabBadge.textContent = tokens;
         
@@ -1204,7 +1204,7 @@ class LearnPathApp {
       if (e.target.closest('#btn-format-code') && this.currentRoute === 'playground') {
         if (this.monacoInstance) {
           this.monacoInstance.getAction('editor.action.formatDocument')?.run();
-          this.showToast('Formatted ðŸ§¹', 'Monaco code formatting applied.', 'info');
+          this.showToast('Formatted 🧹', 'Monaco code formatting applied.', 'info');
         } else {
           const textarea = document.getElementById('playground-code-input');
           if (textarea && textarea.value) {
@@ -1224,7 +1224,7 @@ class LearnPathApp {
             }).join('\n');
             textarea.value = formatted;
             vfs.writeFile(this.ideCurrentFile, formatted);
-            this.showToast('Formatted ðŸ§¹', '4-space indentation applied.', 'info');
+            this.showToast('Formatted 🧹', '4-space indentation applied.', 'info');
           }
         }
         return;
@@ -1239,7 +1239,7 @@ class LearnPathApp {
           this.ideStdin = null;
           this.ideExecutionResult = null;
           this.render();
-          this.showToast('Workspace Reset â†º', 'Restored default files & folders.', 'info');
+          this.showToast('Workspace Reset ↺', 'Restored default files & folders.', 'info');
         });
         return;
       }
@@ -1470,12 +1470,6 @@ class LearnPathApp {
             this.showToast('Account Not Found', `No registered account found with email "${cleanEmail}".`, 'error');
           }
         }
-        return;
-      }
-
-      // 2d. Submit Sign In / Sign Up Form
-      if (e.target.closest('#btn-submit-auth-action')) {
-        this.handleAuthSubmit();
         return;
       }
 
@@ -1716,7 +1710,7 @@ class LearnPathApp {
           textarea.value = formatted;
           this.playgroundCode = formatted;
           this.updateLineNumbers();
-          this.showToast('Formatted Code ðŸ§¹', 'Applied 4-space IntelliJ code style.', 'info');
+          this.showToast('Formatted Code 🧹', 'Applied 4-space IntelliJ code style.', 'info');
         }
         return;
       }
@@ -1780,7 +1774,7 @@ class LearnPathApp {
             resText.className = `testcase-box ${res.success ? 'match' : 'mismatch'}`;
             resText.textContent = res.success ? res.output : `Runtime Error: ${res.error}`;
           }
-          this.showToast(res.success ? 'Custom Test Finished âœ“' : 'Custom Test Error âœ•', `${res.executionTimeMs}ms execution`, res.success ? 'success' : 'error');
+          this.showToast(res.success ? 'Custom Test Finished ✓' : 'Custom Test Error ✕', `${res.executionTimeMs}ms execution`, res.success ? 'success' : 'error');
         }
         return;
       }
@@ -1888,7 +1882,7 @@ class LearnPathApp {
           });
           this.retestCompleted = true;
           store.applyRetestResults(correct, retestQuestions.length);
-          this.showToast('Concept Recovery Complete! ðŸŽ‰', 'Mastery updated with verified gain.', 'success');
+          this.showToast('Concept Recovery Complete! 🎉', 'Mastery updated with verified gain.', 'success');
           this.render();
         }
         return;
@@ -1915,7 +1909,7 @@ class LearnPathApp {
       // Stage 1: Mark Notes Read & Complete
       if (e.target.closest('#btn-complete-stage-1')) {
         store.markRecoveryNotesCompleted();
-        this.showToast('Stage 1 Complete âœ“', 'Proceeding to 5 Diagnostic MCQs.', 'success');
+        this.showToast('Stage 1 Complete ✓', 'Proceeding to 5 Diagnostic MCQs.', 'success');
         this.render();
         return;
       }
@@ -1947,11 +1941,11 @@ class LearnPathApp {
             if (isCorrect) {
               feedbackBox.style.background = '#ECFDF5';
               feedbackBox.style.border = '1.5px solid #A7F3D0';
-              feedbackText.innerHTML = '<span style="color: #047857;">âœ“ Correct! Invariant applied accurately.</span>';
+              feedbackText.innerHTML = '<span style="color: #047857;">✓ Correct! Invariant applied accurately.</span>';
             } else {
               feedbackBox.style.background = '#FEF2F2';
               feedbackBox.style.border = '1.5px solid #FECACA';
-              feedbackText.innerHTML = '<span style="color: #B91C1C;">âœ— Incorrect. See explanation below:</span>';
+              feedbackText.innerHTML = '<span style="color: #B91C1C;">✗ Incorrect. See explanation below:</span>';
             }
           }
         }
@@ -1982,7 +1976,7 @@ class LearnPathApp {
       // Stage 3: Finish All Challenges
       if (e.target.closest('#btn-finish-recovery-gate')) {
         store.completeRecoveryGate();
-        this.showToast('Remediation Complete! ðŸŽ‰', 'Concept gap resolved! 100% Mastery achieved.', 'success');
+        this.showToast('Remediation Complete! 🎉', 'Concept gap resolved! 100% Mastery achieved.', 'success');
         this.render();
         return;
       }
@@ -1993,7 +1987,7 @@ class LearnPathApp {
         const nextTopic = advBtn.getAttribute('data-topic') || 'sliding-window';
         store.dismissRecoveryGate();
         this.navigate('practice', { topic: nextTopic });
-        this.showToast('New Topic Unlocked! ðŸš€', `Welcome to ${nextTopic}!`, 'success');
+        this.showToast('New Topic Unlocked! 🚀', `Welcome to ${nextTopic}!`, 'success');
         return;
       }
 
@@ -2508,7 +2502,7 @@ class LearnPathApp {
         const firstRelPath = files[0].webkitRelativePath || files[0].name;
         const rootName = firstRelPath.includes('/') ? firstRelPath.split('/')[0] : 'workspace';
 
-        this.showToast('Importing Folder â³', `Reading ${files.length} files from '${rootName}'...`, 'info');
+        this.showToast('Importing Folder ⏳', `Reading ${files.length} files from '${rootName}'...`, 'info');
 
         const importedPaths = await vfs.importFolder(files, rootName);
         const firstJava = importedPaths.find(p => p.endsWith('.java')) || importedPaths[0];
@@ -2523,7 +2517,7 @@ class LearnPathApp {
         }
 
         this.render();
-        this.showToast('Folder Opened ðŸ“‚', `Loaded '${rootName}' (${importedPaths.length} files).`, 'success');
+        this.showToast('Folder Opened 📂', `Loaded '${rootName}' (${importedPaths.length} files).`, 'success');
       } else if (e.target.id === 'vscode-theme-selector' && this.currentRoute === 'vscode-studio') {
         this.studioTheme = e.target.value;
         this.render();
@@ -2578,7 +2572,7 @@ class LearnPathApp {
             }
 
             this.render();
-            this.showToast('Folder Dropped ðŸ“‚', `Imported '${rootName}' with ${importedPaths.length} files!`, 'success');
+            this.showToast('Folder Dropped 📂', `Imported '${rootName}' with ${importedPaths.length} files!`, 'success');
           }
         }
       }
@@ -2847,7 +2841,7 @@ class LearnPathApp {
         }
 
         this.render();
-        this.showToast('Renamed âœ“', `Renamed to ${cleanName}`, 'success');
+        this.showToast('Renamed ✓', `Renamed to ${cleanName}`, 'success');
       } else {
         this.showToast('Rename Failed', 'Name collision or invalid path.', 'error');
       }
@@ -2871,7 +2865,7 @@ class LearnPathApp {
       }
 
       this.render();
-      this.showToast('Deleted ðŸ—‘ï¸', `Removed ${name}`, 'info');
+      this.showToast('Deleted 🗑️', `Removed ${name}`, 'info');
     });
   }
 
@@ -2904,7 +2898,7 @@ class LearnPathApp {
       <div class="ide-modal-card">
         <div class="ide-modal-header">
           <span>${title}</span>
-          <span style="cursor: pointer;" id="btn-modal-close">âœ•</span>
+          <span style="cursor: pointer;" id="btn-modal-close">✕</span>
         </div>
         <div class="ide-modal-body">
           <label class="ide-modal-label">${label}</label>
@@ -2953,7 +2947,7 @@ class LearnPathApp {
       <div class="ide-modal-card">
         <div class="ide-modal-header">
           <span>${title}</span>
-          <span style="cursor: pointer;" id="btn-modal-close">âœ•</span>
+          <span style="cursor: pointer;" id="btn-modal-close">✕</span>
         </div>
         <div class="ide-modal-body">
           <p style="font-size: 0.85rem; color: #DFE1E5; line-height: 1.4;">${message}</p>
@@ -3009,7 +3003,7 @@ class LearnPathApp {
     this.ideStdin = stdin;
 
     if (!code.trim()) {
-      this.showToast('Empty Code âœ•', 'Write some Java code before running.', 'error');
+      this.showToast('Empty Code ✕', 'Write some Java code before running.', 'error');
       return;
     }
 
@@ -3020,12 +3014,12 @@ class LearnPathApp {
     // Award +2 XP on successful run
     if (result.success) {
       store.awardPoints(2);
-      this.showToast('â–¶ Execution Successful âœ“', `Output ready! +2 XP Awarded! (${result.executionTimeMs}ms)`, 'success');
+      this.showToast('▶ Execution Successful ✓', `Output ready! +2 XP Awarded! (${result.executionTimeMs}ms)`, 'success');
     } else {
       if (result.error && result.error.includes('NoSuchElementException')) {
-        this.showToast('Input Required âŒ¨ï¸', 'Scanner needs input. Enter input in the Stdin box.', 'warning');
+        this.showToast('Input Required ⌨️', 'Scanner needs input. Enter input in the Stdin box.', 'warning');
       } else {
-        this.showToast('âœ• Execution Error', result.error ? result.error.split('\n')[0] : 'Runtime error occurred.', 'error');
+        this.showToast('✕ Execution Error', result.error ? result.error.split('\n')[0] : 'Runtime error occurred.', 'error');
       }
     }
 
@@ -3118,7 +3112,7 @@ class LearnPathApp {
         store.triggerRecoveryGate(question.topic, question.subtopic || question.title);
       }
 
-      this.showToast('Concept Recovery Recommended ðŸš¨', `We noticed difficulty on ${question.subtopic || question.title}. Let's repair this concept!`, 'warning');
+      this.showToast('Concept Recovery Recommended 🚨', `We noticed difficulty on ${question.subtopic || question.title}. Let's repair this concept!`, 'warning');
     }
 
     this.render();
@@ -3250,7 +3244,7 @@ class LearnPathApp {
     if (isCorrect) {
       this.showToast('Correct Solution! ✓', 'Mastery updated and question marked solved.', 'success');
     } else {
-      this.showToast('Concept Insight Detected ðŸ’¡', `Identified gap in ${question.concept || 'Index Boundaries'}.`, 'warning');
+      this.showToast('Concept Insight Detected 💡', `Identified gap in ${question.concept || 'Index Boundaries'}.`, 'warning');
     }
 
     this.render();
@@ -3426,10 +3420,10 @@ class LearnPathApp {
     const toast = document.createElement('div');
     toast.className = `toast ${type}`;
 
-    let icon = 'â„¹ï¸';
-    if (type === 'success') icon = 'âœ…';
-    if (type === 'warning') icon = 'âš ï¸';
-    if (type === 'error') icon = 'âŒ';
+    let icon = 'ℹ️';
+    if (type === 'success') icon = '✅';
+    if (type === 'warning') icon = '⚠️';
+    if (type === 'error') icon = '❌';
 
     // Fix #18: Use textContent (not innerHTML) to prevent XSS injection in toast messages
     const iconEl = document.createElement('div');

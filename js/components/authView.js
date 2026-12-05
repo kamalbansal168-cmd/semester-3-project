@@ -48,7 +48,7 @@ export function renderAuthView(isSignUp = false) {
         ` : ''}
 
         <!-- Auth Form -->
-        <form id="main-auth-form" style="display: flex; flex-direction: column; gap: 14px;">
+        <form id="main-auth-form" novalidate style="display: flex; flex-direction: column; gap: 14px;">
           ${isSignUp ? `
             <div class="form-group">
               <label class="form-label" for="auth-fullname">Full Name</label>
